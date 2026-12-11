@@ -142,6 +142,11 @@
             <line x1="16" y1="17" x2="8" y2="17" />
           </svg>
         </button>
+        <button id="btn-edit" type="button" title="Редактировать позицию" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/70 transition" aria-label="Редактировать позицию">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+          </svg>
+        </button>
         <button id="btn-flip" type="button" title="Перевернуть доску" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/70 transition" aria-label="Перевернуть доску">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 2l4 4-4 4" />
@@ -228,6 +233,16 @@
       </div>
     </section>
 
+    <!-- Карточка дебюта: название, ходы теории и продолжения по книге -->
+    <section id="opening-card" class="bg-slate-900/90 border border-slate-800/90 rounded-2xl px-3 py-2 flex flex-col gap-1.5">
+      <div class="flex items-start gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 rounded-md px-1.5 py-0.5 shrink-0 mt-0.5">Дебют</span>
+        <span id="opening-name" class="text-sm font-semibold text-slate-100 leading-snug">Начальная позиция</span>
+      </div>
+      <div id="opening-line" class="hidden text-[11px] font-mono text-slate-400 leading-snug"></div>
+      <div id="opening-next" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+    </section>
+
     <!-- Центральная область: Шкала оценки (Eval Bar) + Доска со стрелками -->
     <section class="flex items-stretch gap-2 w-full">
       <!-- Вертикальная шкала оценки -->
@@ -261,6 +276,32 @@
           </defs>
           <g id="arrows-layer"></g>
         </svg>
+      </div>
+    </section>
+
+    <!-- Редактор позиции (открывается кнопкой с карандашом) -->
+    <section id="editor-panel" class="hidden bg-slate-900/90 border border-amber-400/30 rounded-2xl p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-amber-300">Редактор позиции</span>
+        <span class="text-[11px] text-slate-400 text-right">Выберите фигуру и нажимайте на клетки</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="tool-move" data-tool="move" type="button" class="edit-tool px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700">Двигать фигуры</button>
+        <button id="tool-erase" data-tool="erase" type="button" class="edit-tool px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700">Убрать фигуру</button>
+      </div>
+      <div id="editor-pieces-white" class="grid grid-cols-6 gap-1.5"></div>
+      <div id="editor-pieces-black" class="grid grid-cols-6 gap-1.5"></div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <span class="text-slate-400 shrink-0">Ходят:</span>
+        <button data-turn="w" type="button" class="edit-turn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Белые</button>
+        <button data-turn="b" type="button" class="edit-turn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Чёрные</button>
+      </div>
+      <div id="editor-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2.5 py-1.5"></div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button id="editor-clear" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Очистить</button>
+        <button id="editor-start" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Начальная</button>
+        <button id="editor-cancel" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Отмена</button>
+        <button id="editor-done" type="button" class="px-2 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Готово</button>
       </div>
     </section>
 
@@ -557,7 +598,20 @@
         { line: ['f4', 'e5'], name: 'Контргамбит Фромма' },
         { line: ['b3'], name: 'Дебют Ларсена' },
         { line: ['b4'], name: 'Дебют Сокольского' },
-        { line: ['g4'], name: 'Дебют Гроба' }
+        { line: ['g4'], name: 'Дебют Гроба' },
+        { line: ['e4', 'e5', 'f4', 'exf4', 'Nf3', 'g5', 'Bc4', 'g4', 'O-O'], name: 'Гамбит Муцио' },
+        { line: ['e4', 'e5', 'f4', 'exf4', 'Nf3', 'g5', 'h4', 'g4', 'Ne5'], name: 'Гамбит Кизерицкого' },
+        { line: ['e4', 'e5', 'd4', 'exd4', 'c3'], name: 'Датский гамбит' },
+        { line: ['e4', 'c5', 'd4', 'cxd4', 'c3'], name: 'Гамбит Мора (Сицилианская защита)' },
+        { line: ['e4', 'e5', 'Nf3', 'd5'], name: 'Слоновий гамбит' },
+        { line: ['e4', 'e5', 'Nf3', 'f5'], name: 'Латвийский гамбит' },
+        { line: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6', 'O-O', 'Be7', 'Re1', 'b5', 'Bb3', 'O-O', 'c3', 'd5'], name: 'Гамбит Маршалла (Испанская партия)' },
+        { line: ['d4', 'f5', 'e4'], name: 'Гамбит Стаунтона' },
+        { line: ['d4', 'Nf6', 'c4', 'e5'], name: 'Будапештский гамбит' },
+        { line: ['d4', 'Nf6', 'c4', 'e6', 'Nf3', 'c5', 'd5', 'b5'], name: 'Гамбит Блюменфельда' },
+        { line: ['d4', 'd5', 'c4', 'Nc6'], name: 'Защита Чигорина' },
+        { line: ['e4'], name: 'Королевская пешка (1. e4)' },
+        { line: ['d4'], name: 'Ферзевая пешка (1. d4)' }
       ].sort((a, b) => b.line.length - a.line.length);
 
       const SAMPLE_PGNS = {
@@ -1948,23 +2002,60 @@
         return analyzeFast(state, maxDepth, budgetMs);
       }
 
-      function detectOpening(sanHistory) {
-        if (!sanHistory || sanHistory.length === 0) {
-          return 'Начальная позиция · Дебютная книга активна';
-        }
+      function detectOpeningInfo(sanHistory) {
+        if (!sanHistory || sanHistory.length === 0) return { name: 'Начальная позиция', line: [], len: 0 };
         for (const entry of OPENING_BOOK) {
           if (sanHistory.length >= entry.line.length) {
             let match = true;
             for (let i = 0; i < entry.line.length; i++) {
-              if (sanHistory[i] !== entry.line[i]) {
-                match = false;
-                break;
-              }
+              if (sanHistory[i] !== entry.line[i]) { match = false; break; }
             }
-            if (match) return entry.name;
+            if (match) return { name: entry.name, line: entry.line, len: entry.line.length };
           }
         }
-        return sanHistory.length <= 10 ? 'Нестандартное начало' : 'Миттельшпиль / Свободная игра';
+        return {
+          name: sanHistory.length <= 10 ? 'Нестандартное начало' : 'Миттельшпиль / Свободная игра',
+          line: [],
+          len: 0
+        };
+      }
+
+      function detectOpening(sanHistory) {
+        if (!sanHistory || sanHistory.length === 0) return 'Начальная позиция · Дебютная книга активна';
+        return detectOpeningInfo(sanHistory).name;
+      }
+
+      function formatMoveLine(sans) {
+        const parts = [];
+        for (let i = 0; i < sans.length; i++) {
+          if (i % 2 === 0) parts.push(`${i / 2 + 1}.`);
+          parts.push(sans[i]);
+        }
+        return parts.join(' ');
+      }
+
+      // Какие ходы книга предлагает дальше из текущей позиции
+      function bookContinuations(sans) {
+        const n = sans.length;
+        const groups = new Map();
+        for (const e of OPENING_BOOK) {
+          if (e.line.length <= n) continue;
+          let ok = true;
+          for (let i = 0; i < n; i++) {
+            if (e.line[i] !== sans[i]) { ok = false; break; }
+          }
+          if (!ok) continue;
+          const next = e.line[n];
+          const g = groups.get(next) || { count: 0, name: null, exact: false, minLen: 1e9 };
+          g.count++;
+          if (e.line.length === n + 1) { g.name = e.name; g.exact = true; }
+          else if (!g.exact && e.line.length < g.minLen) { g.minLen = e.line.length; g.name = e.name; }
+          groups.set(next, g);
+        }
+        return [...groups.entries()]
+          .sort((a, b) => b[1].count - a[1].count)
+          .slice(0, 5)
+          .map(([move, g]) => ({ move, name: g.name }));
       }
 
       function classifyMoveQuality(cpBefore, cpAfter, moverColor) {
@@ -2022,6 +2113,9 @@
         playerColor: 'w', // 'w' | 'b' | 'both' — за кого играет пользователь
         oppToken: 0,
         oppTimer: null,
+        editMode: false,
+        editState: null,
+        editTool: 'move',
         guessMode: false,
         guessStats: { correct: 0, total: 0 },
         guessAnsweredForCurrentPos: false,
@@ -2227,10 +2321,10 @@
       }
 
       function renderBoard() {
-        const state = getCurrentGameState();
+        const state = appState.editMode ? appState.editState : getCurrentGameState();
         const entry = getCurrentEntry();
-        const lastMove = entry.move;
-        const inCheck = isInCheck(state.board, state.turn);
+        const lastMove = appState.editMode ? null : entry.move;
+        const inCheck = appState.editMode ? false : isInCheck(state.board, state.turn);
         const kingSq = inCheck ? findKing(state.board, state.turn) : -1;
 
         const legalTargets = new Set(appState.legalMovesFromSelected.map(m => m.to));
@@ -2343,6 +2437,8 @@
       function renderArrows() {
         els.arrowsLayer.innerHTML = '';
 
+        if (appState.editMode) return;
+
         // Стрелки показываем только на моём ходу
         if (!isPlayerTurn(getCurrentGameState())) {
           return;
@@ -2418,6 +2514,17 @@
       function renderAnalysisBanner() {
         const state = getCurrentGameState();
         const entry = getCurrentEntry();
+
+        if (appState.editMode) {
+          const wt = appState.editState.turn === 'w';
+          els.turnBadge.textContent = wt ? 'Ход белых' : 'Ход чёрных';
+          els.turnBadge.className = wt
+            ? 'px-2 py-0.5 rounded-md font-semibold bg-slate-100 text-slate-900 shrink-0'
+            : 'px-2 py-0.5 rounded-md font-semibold bg-slate-800 text-slate-100 border border-slate-600 shrink-0';
+          els.bestMoveSummary.textContent = 'Редактирование позиции';
+          els.lastMoveTag.classList.add('hidden');
+          return;
+        }
 
         els.turnBadge.textContent = state.turn === 'w' ? 'Ход белых' : 'Ход чёрных';
         els.turnBadge.className = state.turn === 'w'
@@ -2538,8 +2645,50 @@
       }
 
       function renderOpening() {
+        const nameEl = document.getElementById('opening-name');
+        const lineEl = document.getElementById('opening-line');
+        const nextEl = document.getElementById('opening-next');
+        const customStart = generateFen(appState.history[0].state) !== START_FEN;
+        if (customStart) {
+          els.openingDisplay.textContent = 'Своя позиция';
+          nameEl.textContent = 'Своя позиция';
+          lineEl.classList.add('hidden');
+          nextEl.classList.add('hidden');
+          return;
+        }
+
         const sans = appState.history.slice(1, appState.currentIndex + 1).map(h => h.san);
+        const info = detectOpeningInfo(sans);
         els.openingDisplay.textContent = detectOpening(sans);
+        nameEl.textContent = sans.length === 0 ? 'Начальная позиция. Сделайте первый ход.' : info.name;
+
+        if (info.len > 0) {
+          lineEl.textContent = 'Теория: ' + formatMoveLine(info.line) + (sans.length > info.len ? ' \u2026' : '');
+          lineEl.classList.remove('hidden');
+        } else {
+          lineEl.classList.add('hidden');
+        }
+
+        nextEl.innerHTML = '';
+        const conts = sans.length < 14 ? bookContinuations(sans) : [];
+        if (conts.length > 0) {
+          const label = document.createElement('span');
+          label.className = 'text-slate-500';
+          label.textContent = 'По книге дальше:';
+          nextEl.appendChild(label);
+          for (const c of conts) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition';
+            const nm = c.name && c.name.length > 30 ? c.name.slice(0, 29) + '\u2026' : c.name;
+            chip.textContent = c.move + (nm ? ' \u00b7 ' + nm : '');
+            chip.addEventListener('click', () => tryTypedMove(c.move));
+            nextEl.appendChild(chip);
+          }
+          nextEl.classList.remove('hidden');
+        } else {
+          nextEl.classList.add('hidden');
+        }
       }
 
       function syncAllViews() {
@@ -2614,6 +2763,7 @@
       }
 
       function goToMoveIndex(index) {
+        cancelEditIfActive();
         if (index < 0 || index >= appState.history.length) return;
         appState.currentIndex = index;
         appState.selectedSq = -1;
@@ -2738,6 +2888,7 @@
       function startPointerInteraction(clientX, clientY) {
         const sq = getSquareFromClientXY(clientX, clientY);
         if (sq < 0) return;
+        if (appState.editMode) { editTapSquare(sq); return; }
 
         const state = getCurrentGameState();
         const piece = state.board[sq];
@@ -2905,6 +3056,7 @@
       }
 
       function loadPgnIntoApp(pgnString) {
+        cancelEditIfActive();
         els.pgnError.classList.add('hidden');
         try {
           const parsed = parsePgnMoves(pgnString);
@@ -2936,6 +3088,7 @@
       }
 
       function loadFenIntoApp(fenString) {
+        cancelEditIfActive();
         els.pgnError.classList.add('hidden');
         try {
           const parsedState = parseFen(fenString);
@@ -2971,6 +3124,7 @@
       }
 
       function resetToStart() {
+        cancelEditIfActive();
         appState.history = [{ state: parseFen(START_FEN), move: null, san: null, evalResult: null }];
         appState.currentIndex = 0;
         appState.selectedSq = -1;
@@ -3101,6 +3255,7 @@
 
       // Быстрый ввод хода текстом: Nf3, exd5, O-O, e8=Q, а также координаты e2e4
       function tryTypedMove(raw) {
+        cancelEditIfActive();
         const state = getCurrentGameState();
         const legal = getLegalMoves(state);
         if (legal.length === 0) {
@@ -3159,6 +3314,205 @@
           submitTypedMove();
         }
       });
+
+      // --- Редактор позиции (кнопка с карандашом) ---
+      function updateEditorUI() {
+        const st = appState.editState;
+        document.querySelectorAll('.edit-tool').forEach(b => {
+          const on = b.dataset.tool === appState.editTool;
+          b.classList.toggle('ring-2', on);
+          b.classList.toggle('ring-emerald-400', on);
+        });
+        document.querySelectorAll('.edit-turn').forEach(b => {
+          const on = Boolean(st) && b.dataset.turn === st.turn;
+          b.className = 'edit-turn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ' +
+            (on ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
+        });
+      }
+
+      function buildEditorPalette() {
+        for (const color of ['w', 'b']) {
+          const box = document.getElementById(color === 'w' ? 'editor-pieces-white' : 'editor-pieces-black');
+          box.innerHTML = '';
+          for (const t of ['K', 'Q', 'R', 'B', 'N', 'P']) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.tool = color + t;
+            btn.className = 'edit-tool h-11 rounded-xl bg-[#e8dec8] flex items-center justify-center active:scale-95';
+            const span = document.createElement('span');
+            span.textContent = PIECE_UNICODE[color + t];
+            span.className = 'chess-piece text-3xl ' + (color === 'w' ? 'piece-white' : 'piece-black');
+            btn.appendChild(span);
+            btn.addEventListener('click', () => selectEditTool(color + t));
+            box.appendChild(btn);
+          }
+        }
+      }
+
+      function selectEditTool(tool) {
+        appState.editTool = tool;
+        appState.selectedSq = -1;
+        renderBoard();
+        updateEditorUI();
+      }
+
+      function enterEditMode() {
+        appState.editMode = true;
+        appState.editState = cloneGameState(getCurrentGameState());
+        appState.editState.epSquare = -1;
+        appState.editTool = 'move';
+        appState.selectedSq = -1;
+        appState.legalMovesFromSelected = [];
+        appState.dragInfo = null;
+        els.floatingPiece.style.display = 'none';
+        document.getElementById('editor-panel').classList.remove('hidden');
+        document.getElementById('editor-error').classList.add('hidden');
+        document.getElementById('btn-edit').classList.add('ring-2', 'ring-amber-400');
+        renderBoard();
+        renderArrows();
+        renderAnalysisBanner();
+        updateEditorUI();
+      }
+
+      function leaveEditMode() {
+        appState.editMode = false;
+        appState.editState = null;
+        appState.selectedSq = -1;
+        appState.legalMovesFromSelected = [];
+        document.getElementById('editor-panel').classList.add('hidden');
+        document.getElementById('btn-edit').classList.remove('ring-2', 'ring-amber-400');
+      }
+
+      function cancelEditIfActive() {
+        if (appState.editMode) leaveEditMode();
+      }
+
+      function editTapSquare(sq) {
+        const st = appState.editState;
+        if (!st) return;
+        const tool = appState.editTool;
+        const b = st.board;
+        if (tool === 'move') {
+          if (appState.selectedSq === sq) {
+            appState.selectedSq = -1;
+          } else if (appState.selectedSq >= 0) {
+            b[sq] = b[appState.selectedSq];
+            b[appState.selectedSq] = null;
+            appState.selectedSq = -1;
+          } else if (b[sq]) {
+            appState.selectedSq = sq;
+          }
+        } else if (tool === 'erase') {
+          b[sq] = null;
+        } else {
+          const color = tool[0];
+          const type = tool[1].toLowerCase();
+          const cur = b[sq];
+          b[sq] = (cur && cur.color === color && cur.type === type) ? null : { color, type };
+        }
+        document.getElementById('editor-error').classList.add('hidden');
+        renderBoard();
+      }
+
+      function applyEdit() {
+        const st = appState.editState;
+        if (!st) return;
+        const errEl = document.getElementById('editor-error');
+        const fail = (msg) => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+        const b = st.board;
+        let wk = 0, bk = 0;
+        for (let sq = 0; sq < 64; sq++) {
+          const p = b[sq];
+          if (!p) continue;
+          if (p.type === 'k') { if (p.color === 'w') wk++; else bk++; }
+          if (p.type === 'p' && (sq < 8 || sq >= 56)) {
+            fail('Пешки не могут стоять на 1-й и 8-й горизонталях.');
+            return;
+          }
+        }
+        if (wk !== 1 || bk !== 1) { fail('Нужен ровно один белый и один чёрный король.'); return; }
+        const wks = findKing(b, 'w'), bks = findKing(b, 'b');
+        if (Math.abs((wks >> 3) - (bks >> 3)) <= 1 && Math.abs((wks & 7) - (bks & 7)) <= 1) {
+          fail('Короли не могут стоять рядом.');
+          return;
+        }
+        const waiting = st.turn === 'w' ? 'b' : 'w';
+        if (isInCheck(b, waiting)) { fail('Король стороны, которая не ходит, под шахом.'); return; }
+
+        const at = (sq, c, t) => Boolean(b[sq]) && b[sq].color === c && b[sq].type === t;
+        const newState = {
+          board: b.map(p => (p ? { color: p.color, type: p.type } : null)),
+          turn: st.turn,
+          castling: {
+            wK: at(60, 'w', 'k') && at(63, 'w', 'r'),
+            wQ: at(60, 'w', 'k') && at(56, 'w', 'r'),
+            bK: at(4, 'b', 'k') && at(7, 'b', 'r'),
+            bQ: at(4, 'b', 'k') && at(0, 'b', 'r')
+          },
+          epSquare: -1,
+          halfmove: 0,
+          fullmove: 1
+        };
+
+        appState.history = [{ state: newState, move: null, san: null, evalResult: null }];
+        appState.currentIndex = 0;
+        appState.reviewedHistory = null;
+        appState.guessAnsweredForCurrentPos = false;
+        appState.guessHintUsed = false;
+        els.guessFeedback.classList.add('hidden');
+        leaveEditMode();
+
+        // Чтобы стрелки были видны на ходу выбранной стороны
+        if (appState.playerColor !== 'both' && appState.playerColor !== newState.turn) {
+          appState.playerColor = 'both';
+          document.querySelectorAll('.side-btn').forEach(sb => {
+            sb.className = sb.dataset.side === 'both'
+              ? 'side-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-emerald-500 text-slate-950 shadow-sm'
+              : 'side-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+          });
+        }
+        try { localStorage.removeItem(SAVE_KEY); } catch (_e) {}
+        syncAllViews();
+        schedulePositionAnalysis();
+        showToast('Позиция установлена');
+      }
+
+      function initEditor() {
+        buildEditorPalette();
+        document.getElementById('btn-edit').addEventListener('click', () => {
+          if (appState.editMode) { leaveEditMode(); syncAllViews(); }
+          else enterEditMode();
+        });
+        document.getElementById('tool-move').addEventListener('click', () => selectEditTool('move'));
+        document.getElementById('tool-erase').addEventListener('click', () => selectEditTool('erase'));
+        document.querySelectorAll('.edit-turn').forEach(b => {
+          b.addEventListener('click', () => {
+            if (!appState.editState) return;
+            appState.editState.turn = b.dataset.turn;
+            updateEditorUI();
+            renderAnalysisBanner();
+          });
+        });
+        document.getElementById('editor-clear').addEventListener('click', () => {
+          if (!appState.editState) return;
+          appState.editState.board = new Array(64).fill(null);
+          appState.selectedSq = -1;
+          renderBoard();
+        });
+        document.getElementById('editor-start').addEventListener('click', () => {
+          if (!appState.editState) return;
+          appState.editState = parseFen(START_FEN);
+          appState.selectedSq = -1;
+          updateEditorUI();
+          renderBoard();
+          renderAnalysisBanner();
+        });
+        document.getElementById('editor-cancel').addEventListener('click', () => {
+          leaveEditMode();
+          syncAllViews();
+        });
+        document.getElementById('editor-done').addEventListener('click', applyEdit);
+      }
 
       // Выбор стороны (Белыми / Чёрными / За обоих)
       document.querySelectorAll('.side-btn').forEach(btn => {
@@ -3309,6 +3663,7 @@
           else if (e.key === 'ArrowRight') goToMoveIndex(appState.currentIndex + 1);
         });
         setTimeout(sfInit, 800);
+        initEditor();
         syncAllViews();
         schedulePositionAnalysis();
       });
